@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Threat Map — CrowdSec</title>
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <h1>Live Threat Map</h1>
+  <p class="sub">Real attacks detected by <a href="https://www.crowdsec.net/" target="_blank" rel="noopener">CrowdSec</a> against a self-hosted server, updated every 20s.</p>
+</header>
+
+<section id="stats" class="stat-grid">
+  <div class="stat-card"><span class="stat-value" id="stat-24h">–</span><span class="stat-label">Alerts / 24h</span></div>
+  <div class="stat-card"><span class="stat-value" id="stat-7d">–</span><span class="stat-label">Alerts / 7d</span></div>
+  <div class="stat-card"><span class="stat-value" id="stat-bans">–</span><span class="stat-label">Active bans now</span></div>
+  <div class="stat-card"><span class="stat-value" id="stat-unique">–</span><span class="stat-label">Unique attackers / 24h</span></div>
+</section>
+
+<section id="map" aria-label="Attack map"></section>
+
+<section class="panels">
+  <div class="panel">
+    <h2>Top attack types (24h)</h2>
+    <div id="top-scenario" class="bar-list"></div>
+  </div>
+  <div class="panel">
+    <h2>Top attacker countries (24h)</h2>
+    <div id="top-country" class="bar-list"></div>
+  </div>
+  <div class="panel">
+    <h2>Alerts, last 24h</h2>
+    <div id="timeseries" class="bar-chart"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Recent activity</h2>
+  <table id="recent-table">
+    <thead><tr><th>Time</th><th>Scenario</th><th>Country</th><th>Source IP</th><th>Kind</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<footer>Data: CrowdSec local detections + community blocklist. Source: <a href="https://github.com/just5ky/threatmap" target="_blank" rel="noopener">github.com/just5ky/threatmap</a></footer>
+
+<script src="/vendor/leaflet/leaflet.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

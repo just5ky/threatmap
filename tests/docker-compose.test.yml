@@ -1,0 +1,30 @@
+services:
+  postgres-test:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: crowdsec
+      POSTGRES_PASSWORD: test-only-password
+      POSTGRES_DB: crowdsec_test
+    volumes:
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crowdsec"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  threatmap-test:
+    build: ..
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://threatmap_reader:test-only-password-12345678@postgres-test:5432/crowdsec_test
+      PORT: "3000"
+    ports:
+      - "8090:3000"
+    healthcheck:
+      test: ["CMD", "/app/threatmap", "-healthcheck"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
