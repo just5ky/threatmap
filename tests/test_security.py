@@ -22,6 +22,7 @@ BASE_URL = os.environ.get("THREATMAP_BASE_URL", "http://localhost:8090")
 ALLOWED_RECENT_FIELDS = {
     "id", "createdAt", "scenario", "sourceIp", "sourceCountry",
     "sourceAsName", "lat", "lon", "eventsCount", "kind",
+    "threatActor", "threatIntelSource",
 }
 FORBIDDEN_SUBSTRINGS = ("target_fqdn", "justsky.in", "172.19.", "\"message\"", "\"meta\"")
 

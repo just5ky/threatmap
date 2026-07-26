@@ -45,6 +45,8 @@ func main() {
 	}
 	defer pool.Close()
 
+	startIntelRefresher(ctx)
+
 	srv := newServer(&store{pool: pool})
 
 	httpServer := &http.Server{

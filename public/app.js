@@ -101,6 +101,17 @@ function renderRecentTable(tbody, items) {
     kindTd.appendChild(kindTag);
     tr.appendChild(kindTd);
 
+    const threatTd = document.createElement("td");
+    if (a.threatActor) {
+      const threatTag = document.createElement("span");
+      threatTag.className = "tag tag-threat";
+      threatTag.textContent = a.threatActor;
+      threatTd.appendChild(threatTag);
+    } else {
+      threatTd.textContent = "\u2013";
+    }
+    tr.appendChild(threatTd);
+
     tbody.appendChild(tr);
   }
 }
@@ -117,7 +128,14 @@ function renderMarkers(items) {
     line3.textContent = a.sourceAsName ?? "";
     const line4 = document.createElement("div");
     line4.textContent = timeAgo(a.createdAt);
-    popup.append(scenario, line2, line3, line4);
+    let line5 = null;
+    if (a.threatActor) {
+      line5 = document.createElement("div");
+      const warn = document.createElement("b");
+      warn.textContent = `\u26a0 ${a.threatActor}`;
+      line5.appendChild(warn);
+    }
+    popup.append(scenario, line2, line3, line4, ...(line5 ? [line5] : []));
 
     L.circleMarker([a.lat, a.lon], {
       radius: 4,

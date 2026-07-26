@@ -318,6 +318,11 @@ body {
   gap: 0.35rem;
 }
 [data-theme="light"] .tag { background: rgba(0,0,0,0.05); }
+.tag-threat {
+  color: var(--accent);
+  border-color: var(--accent-sub);
+  background: var(--accent-glow);
+}
 
 /* === RECENT-ACTIVITY TABLE === */
 table {

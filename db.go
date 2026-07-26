@@ -161,16 +161,18 @@ func (s *store) top(ctx context.Context, dimension, window string) ([]topItem, e
 }
 
 type recentItem struct {
-	ID            int64   `json:"id"`
-	CreatedAt     string  `json:"createdAt"`
-	Scenario      string  `json:"scenario"`
-	SourceIP      string  `json:"sourceIp"`
-	SourceCountry *string `json:"sourceCountry"`
-	SourceASName  *string `json:"sourceAsName"`
-	Lat           float64 `json:"lat"`
-	Lon           float64 `json:"lon"`
-	EventsCount   int     `json:"eventsCount"`
-	Kind          string  `json:"kind"`
+	ID                int64   `json:"id"`
+	CreatedAt         string  `json:"createdAt"`
+	Scenario          string  `json:"scenario"`
+	SourceIP          string  `json:"sourceIp"`
+	SourceCountry     *string `json:"sourceCountry"`
+	SourceASName      *string `json:"sourceAsName"`
+	Lat               float64 `json:"lat"`
+	Lon               float64 `json:"lon"`
+	EventsCount       int     `json:"eventsCount"`
+	Kind              string  `json:"kind"`
+	ThreatActor       *string `json:"threatActor"`
+	ThreatIntelSource *string `json:"threatIntelSource"`
 }
 
 // recent selects ONLY these ten columns from `alerts` — never `message`,
@@ -212,6 +214,14 @@ func (s *store) recent(ctx context.Context, limit int) ([]recentItem, error) {
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
+	}
+
+	for i := range items {
+		if intel, ok := lookupIPIntel(items[i].SourceIP); ok {
+			actor, source := intel.Actor, intel.Source
+			items[i].ThreatActor = &actor
+			items[i].ThreatIntelSource = &source
+		}
 	}
 
 	s.cache.set(cacheKey, 10*time.Second, items)
