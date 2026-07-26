@@ -15,6 +15,7 @@ func withSecurityHeaders(next http.Handler) http.Handler {
 		"script-src 'self'; " +
 		"style-src 'self'; " +
 		"img-src 'self' https://*.basemaps.cartocdn.com data:; " +
+		"font-src 'self'; " +
 		"connect-src 'self'; " +
 		"frame-ancestors 'none'; " +
 		"base-uri 'none'; " +

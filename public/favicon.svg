@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="6" fill="#000000"/>
+  <text
+    x="16"
+    y="23"
+    font-family="'JetBrains Mono', 'Courier New', monospace"
+    font-size="20"
+    font-weight="700"
+    fill="#FF3300"
+    text-anchor="middle"
+    dominant-baseline="auto"
+    letter-spacing="-1">S</text>
+  <rect x="9" y="26" width="14" height="1.5" rx="0.75" fill="#FF3300" opacity="0.4"/>
+</svg>

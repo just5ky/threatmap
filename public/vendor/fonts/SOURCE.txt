@@ -1,0 +1,4 @@
+3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62  public/vendor/fonts/inter-var.woff2
+83c005d49d8a6a50474c73a5a36ac0468076e9c4a29da7bdb14995d80560a5be  public/vendor/fonts/jetbrains-mono-var.woff2
+fetched from https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500;700 on 2026-07-26
+note: Google Fonts served both families as variable-font files (all requested static weights resolved to the same physical woff2 per family); one file per family is vendored and referenced from multiple @font-face weight declarations in style.css, rather than duplicating identical bytes under per-weight filenames.

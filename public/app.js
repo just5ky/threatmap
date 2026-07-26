@@ -1,11 +1,23 @@
 const KIND_COLOR = { crowdsec: "#ff3b30", waf: "#ff9f0a", capi: "#5e5ce6" };
+const TILE_URLS = {
+  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+};
+
+function currentTheme() {
+  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+}
 
 const map = L.map("map", { worldCopyJump: true }).setView([20, 10], 2);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+const tileLayer = L.tileLayer(TILE_URLS[currentTheme()], {
   attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
   maxZoom: 19,
 }).addTo(map);
 const markers = L.layerGroup().addTo(map);
+
+function setMapTheme(theme) {
+  tileLayer.setUrl(TILE_URLS[theme === "light" ? "light" : "dark"]);
+}
 
 function timeAgo(iso) {
   const s = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -62,17 +74,33 @@ function renderRecentTable(tbody, items) {
   clearChildren(tbody);
   for (const a of items.slice(0, 50)) {
     const tr = document.createElement("tr");
-    for (const text of [timeAgo(a.createdAt), a.scenario, a.sourceCountry ?? "?", a.sourceIp]) {
+    for (const text of [timeAgo(a.createdAt), a.scenario]) {
       const td = document.createElement("td");
       td.textContent = text;
       tr.appendChild(td);
     }
+
+    const countryTd = document.createElement("td");
+    const countryTag = document.createElement("span");
+    countryTag.className = "tag";
+    countryTag.textContent = a.sourceCountry ?? "?";
+    countryTd.appendChild(countryTag);
+    tr.appendChild(countryTd);
+
+    const ipTd = document.createElement("td");
+    ipTd.textContent = a.sourceIp;
+    tr.appendChild(ipTd);
+
     const kindTd = document.createElement("td");
+    const kindTag = document.createElement("span");
+    kindTag.className = "tag";
     const dot = document.createElement("span");
     dot.className = "kind-dot";
     dot.style.background = KIND_COLOR[a.kind] ?? "#8e8e93";
-    kindTd.append(dot, document.createTextNode(a.kind));
+    kindTag.append(dot, document.createTextNode(a.kind));
+    kindTd.appendChild(kindTag);
     tr.appendChild(kindTd);
+
     tbody.appendChild(tr);
   }
 }
@@ -102,6 +130,47 @@ function renderMarkers(items) {
       .addTo(markers);
   }
 }
+
+const nav = document.getElementById("nav");
+if (nav) {
+  window.addEventListener("scroll", () => {
+    nav.classList.toggle("scrolled", window.scrollY > 40);
+  }, { passive: true });
+}
+
+function toggleTheme() {
+  const next = currentTheme() === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  localStorage.setItem("theme", next);
+  const btn = document.getElementById("themeToggle");
+  if (btn) btn.textContent = next === "dark" ? "light" : "dark";
+  setMapTheme(next);
+}
+
+function toggleMobileNav() {
+  const links = document.getElementById("navLinks");
+  const toggle = document.getElementById("navToggle");
+  if (!links || !toggle) return;
+  const open = links.classList.toggle("open");
+  toggle.textContent = open ? "close" : "menu";
+}
+
+const themeBtn = document.getElementById("themeToggle");
+if (themeBtn) {
+  themeBtn.textContent = currentTheme() === "dark" ? "light" : "dark";
+  themeBtn.addEventListener("click", toggleTheme);
+}
+
+const menuBtn = document.getElementById("navToggle");
+if (menuBtn) menuBtn.addEventListener("click", toggleMobileNav);
+
+document.querySelectorAll("#navLinks a").forEach((a) => {
+  a.addEventListener("click", () => {
+    document.getElementById("navLinks")?.classList.remove("open");
+    const t = document.getElementById("navToggle");
+    if (t) t.textContent = "menu";
+  });
+});
 
 async function refresh() {
   try {
