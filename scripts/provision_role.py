@@ -31,14 +31,16 @@ def main() -> None:
 
             if exists:
                 cur.execute(
-                    sql.SQL("ALTER ROLE {} WITH LOGIN PASSWORD %s").format(role_ident),
-                    (password,),
+                    sql.SQL("ALTER ROLE {} WITH LOGIN PASSWORD {}").format(
+                        role_ident, sql.Literal(password)
+                    )
                 )
                 print(f"rotated password for existing role {ROLE!r}")
             else:
                 cur.execute(
-                    sql.SQL("CREATE ROLE {} LOGIN PASSWORD %s").format(role_ident),
-                    (password,),
+                    sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(
+                        role_ident, sql.Literal(password)
+                    )
                 )
                 print(f"created role {ROLE!r}")
 
@@ -46,12 +48,12 @@ def main() -> None:
             # write, the role itself cannot; a slow/runaway query is
             # killed after 5s; at most 5 concurrent connections (matches
             # the Go pool's MaxConns).
+            cur.execute(sql.SQL("ALTER ROLE {} CONNECTION LIMIT 5").format(role_ident))
             cur.execute(
-                sql.SQL(
-                    "ALTER ROLE {} CONNECTION LIMIT 5 "
-                    "SET default_transaction_read_only = on "
-                    "SET statement_timeout = '5s'"
-                ).format(role_ident)
+                sql.SQL("ALTER ROLE {} SET default_transaction_read_only = on").format(role_ident)
+            )
+            cur.execute(
+                sql.SQL("ALTER ROLE {} SET statement_timeout = '5s'").format(role_ident)
             )
             cur.execute(sql.SQL("GRANT CONNECT ON DATABASE crowdsec TO {}").format(role_ident))
             cur.execute(sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(role_ident))
