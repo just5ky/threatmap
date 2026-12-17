@@ -14,7 +14,7 @@ func withSecurityHeaders(next http.Handler) http.Handler {
 	const csp = "default-src 'self'; " +
 		"script-src 'self'; " +
 		"style-src 'self'; " +
-		"img-src 'self' https://*.basemaps.cartocdn.com data:; " +
+		"img-src 'self' https://tile.openstreetmap.org data:; " +
 		"font-src 'self'; " +
 		"connect-src 'self'; " +
 		"frame-ancestors 'none'; " +

@@ -401,3 +401,6 @@ footer { border-top: 1px solid var(--border); padding: 2.5rem 0; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); }
   .panels { grid-template-columns: 1fr; }
 }
+
+/* dark basemap: invert the OSM tiles */
+[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9); }

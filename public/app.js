@@ -1,23 +1,16 @@
 const KIND_COLOR = { crowdsec: "#ff3b30", waf: "#ff9f0a", capi: "#5e5ce6" };
-const TILE_URLS = {
-  dark: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-  light: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-};
 
 function currentTheme() {
   return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
 }
 
 const map = L.map("map", { worldCopyJump: true }).setView([20, 10], 2);
-const tileLayer = L.tileLayer(TILE_URLS[currentTheme()], {
-  attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+// Dark theme is a CSS filter on .leaflet-tile-pane (style.css); CARTO's free basemaps now serve "API KEY REQUIRED" tiles.
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  attribution: "&copy; OpenStreetMap contributors",
   maxZoom: 19,
 }).addTo(map);
 const markers = L.layerGroup().addTo(map);
-
-function setMapTheme(theme) {
-  tileLayer.setUrl(TILE_URLS[theme === "light" ? "light" : "dark"]);
-}
 
 function timeAgo(iso) {
   const s = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -119,6 +112,7 @@ function renderRecentTable(tbody, items) {
 function renderMarkers(items) {
   markers.clearLayers();
   for (const a of items) {
+    if (!a.lat && !a.lon) continue; // CAPI list updates carry no geo; 0,0 is not a location
     const popup = document.createElement("div");
     const scenario = document.createElement("b");
     scenario.textContent = a.scenario;
@@ -162,7 +156,6 @@ function toggleTheme() {
   localStorage.setItem("theme", next);
   const btn = document.getElementById("themeToggle");
   if (btn) btn.textContent = next === "dark" ? "light" : "dark";
-  setMapTheme(next);
 }
 
 function toggleMobileNav() {
